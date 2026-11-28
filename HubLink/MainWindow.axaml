@@ -1,0 +1,216 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HubLink.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1050" d:DesignHeight="700"
+        Width="1080" Height="720" MinWidth="850" MinHeight="600"
+        x:Class="HubLink.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="HubLink - Regional Logistics Data Exchange"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F6F9">
+
+    <Window.Styles>
+        <!-- Card Style for Summary Metrics in Light Mode -->
+        <Style Selector="Border.card">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="BoxShadow" Value="0 2 6 0 #15000000"/>
+        </Style>
+
+        <Style Selector="TextBlock.metric-title">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style Selector="TextBlock.metric-val">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *, Auto" Margin="20">
+
+        <!-- 1. CONFIGURATION & FETCH HEADER (Crisp White Card) -->
+        <Border Grid.Row="0" Background="#FFFFFF" CornerRadius="8" Padding="16" Margin="0,0,0,12"
+                BoxShadow="0 2 8 0 #12000000">
+            <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto, Auto" VerticalAlignment="Center">
+                
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                    <TextBlock Text="HubLink Operations" FontSize="18" FontWeight="Bold" Foreground="#1976D2"/>
+                    <TextBlock Text="Regional Logistics Exchange" FontSize="11" Foreground="#666666"/>
+                </StackPanel>
+
+                <!-- Base URL -->
+                <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                    <TextBlock Text="Service Base Address" FontSize="11" Foreground="#555555" Margin="0,0,0,4" FontWeight="SemiBold"/>
+                    <TextBox Text="{Binding BaseUrl, Mode=TwoWay}" Watermark="http://127.0.0.1:5080"/>
+                </StackPanel>
+
+                <!-- Branch Code -->
+                <StackPanel Grid.Column="2" Width="110" Margin="0,0,10,0">
+                    <TextBlock Text="Branch Code" FontSize="11" Foreground="#555555" Margin="0,0,0,4" FontWeight="SemiBold"/>
+                    <TextBox Text="{Binding BranchCode, Mode=TwoWay}" Watermark="BR-001"/>
+                </StackPanel>
+
+                <!-- Test Mode Selector -->
+                <StackPanel Grid.Column="3" Width="130" Margin="0,0,14,0">
+                    <TextBlock Text="Endpoint Mode" FontSize="11" Foreground="#555555" Margin="0,0,0,4" FontWeight="SemiBold"/>
+                    <ComboBox ItemsSource="{Binding AvailableTestModes}" 
+                              SelectedItem="{Binding SelectedTestMode, Mode=TwoWay}" 
+                              HorizontalAlignment="Stretch"/>
+                </StackPanel>
+
+                <!-- Fetch / Refresh Button -->
+                <Button Grid.Column="4" 
+                        Command="{Binding FetchShipmentsCommand}" 
+                        IsEnabled="{Binding !IsLoading}"
+                        Background="#1976D2" Foreground="White"
+                        Padding="16,8" FontWeight="SemiBold"
+                        VerticalAlignment="Bottom">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="⟳" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Fetch / Refresh" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Loading Spinner/Bar -->
+                <ProgressBar Grid.Column="5" IsIndeterminate="True" 
+                             IsVisible="{Binding IsLoading}" 
+                             Width="50" Height="4" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- 2. OPERATIONAL SUMMARY METRICS (Soft Light Themes with High-Contrast Text) -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, *, *, *, *" Margin="0,0,0,12">
+            <!-- Total Retrieved -->
+            <Border Grid.Column="0" Classes="card" Background="#E3F2FD" BorderBrush="#BBDEFB" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="TOTAL RETRIEVED" Classes="metric-title" Foreground="#0D47A1"/>
+                    <TextBlock Text="{Binding TotalRetrieved}" Classes="metric-val" Foreground="#1565C0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Pending -->
+            <Border Grid.Column="1" Classes="card" Background="#FFF8E1" BorderBrush="#FFECB3" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="PENDING" Classes="metric-title" Foreground="#E65100"/>
+                    <TextBlock Text="{Binding PendingCount}" Classes="metric-val" Foreground="#EF6C00"/>
+                </StackPanel>
+            </Border>
+
+            <!-- In Transit -->
+            <Border Grid.Column="2" Classes="card" Background="#EDE7F6" BorderBrush="#D1C4E9" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="IN TRANSIT" Classes="metric-title" Foreground="#311B92"/>
+                    <TextBlock Text="{Binding InTransitCount}" Classes="metric-val" Foreground="#4527A0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Delivered -->
+            <Border Grid.Column="3" Classes="card" Background="#E8F5E9" BorderBrush="#C8E6C9" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="DELIVERED" Classes="metric-title" Foreground="#1B5E20"/>
+                    <TextBlock Text="{Binding DeliveredCount}" Classes="metric-val" Foreground="#2E7D32"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Exception -->
+            <Border Grid.Column="4" Classes="card" Background="#FBE9E7" BorderBrush="#FFCCBC" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="EXCEPTION" Classes="metric-title" Foreground="#B71C1C"/>
+                    <TextBlock Text="{Binding ExceptionCount}" Classes="metric-val" Foreground="#C62828"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 3. STATUS FILTERING & EXPORT TOOLBAR -->
+        <Border Grid.Row="2" Background="#FFFFFF" CornerRadius="8" Padding="14,10" Margin="0,0,0,10"
+                BoxShadow="0 1 4 0 #10000000">
+            <Grid ColumnDefinitions="Auto, Auto, *, Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="Filter by Status:" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#333333"/>
+                    <ComboBox Width="140"
+                              ItemsSource="{Binding AvailableFilters}"
+                              SelectedItem="{Binding SelectedStatusFilter, Mode=TwoWay}"/>
+                    <TextBlock Text="{Binding DisplayedShipments.Count, StringFormat='Showing {0} records'}" 
+                               VerticalAlignment="Center" Foreground="#666666" Margin="8,0,0,0"/>
+                </StackPanel>
+
+                <!-- Stale Data Warning Indicator (AC-05) -->
+                <Border Grid.Column="1" Background="#FFEBEE" BorderBrush="#EF9A9A" BorderThickness="1"
+                        CornerRadius="4" Padding="10,4" Margin="16,0,0,0"
+                        IsVisible="{Binding IsDataStale}">
+                    <TextBlock Text="⚠ Previously loaded data (Refresh failed)" 
+                               Foreground="#C62828" FontSize="11" FontWeight="Bold"/>
+                </Border>
+
+                <!-- CSV Export Button (AC-07) -->
+                <Button Grid.Column="3" 
+                        Command="{Binding ExportCsvCommand}"
+                        Background="#2E7D32" Foreground="White"
+                        Padding="14,7" FontWeight="SemiBold">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="⬇" FontWeight="Bold"/>
+                        <TextBlock Text="Export Current View to CSV"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- 4. SHIPMENTS DATA TABLE (Light Card, Crisp Dark Text) -->
+        <Border Grid.Row="3" Background="#FFFFFF" CornerRadius="8" BorderBrush="#E0E0E0" BorderThickness="1"
+                BoxShadow="0 2 6 0 #10000000">
+            <Grid RowDefinitions="Auto, *">
+                <!-- Column Headers -->
+                <Border Grid.Row="0" Background="#F5F7FA" BorderBrush="#E4E7EB" BorderThickness="0,0,0,1" Padding="14,10">
+                    <Grid ColumnDefinitions="140, 90, 2*, 2*, 120, 200">
+                        <TextBlock Grid.Column="0" Text="Tracking Number" FontWeight="Bold" Foreground="#4A5568"/>
+                        <TextBlock Grid.Column="1" Text="Branch" FontWeight="Bold" Foreground="#4A5568"/>
+                        <TextBlock Grid.Column="2" Text="Origin" FontWeight="Bold" Foreground="#4A5568"/>
+                        <TextBlock Grid.Column="3" Text="Destination" FontWeight="Bold" Foreground="#4A5568"/>
+                        <TextBlock Grid.Column="4" Text="Status" FontWeight="Bold" Foreground="#4A5568"/>
+                        <TextBlock Grid.Column="5" Text="Last Updated (UTC)" FontWeight="Bold" Foreground="#4A5568"/>
+                    </Grid>
+                </Border>
+
+                <!-- Records List -->
+                <ScrollViewer Grid.Row="1">
+                    <ItemsControl ItemsSource="{Binding DisplayedShipments}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#F0F2F5" BorderThickness="0,0,0,1" Padding="14,11">
+                                    <Grid ColumnDefinitions="140, 90, 2*, 2*, 120, 200">
+                                        <TextBlock Grid.Column="0" Text="{Binding TrackingNumber}" FontWeight="SemiBold" Foreground="#0277BD"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding BranchCode}" Foreground="#757575"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Origin}" Foreground="#212121" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Destination}" Foreground="#212121" TextWrapping="Wrap"/>
+                                        <Border Grid.Column="4" HorizontalAlignment="Left" CornerRadius="4" Padding="6,2" Background="#ECEFF1">
+                                            <TextBlock Text="{Binding Status}" FontWeight="SemiBold" Foreground="#37474F"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="5" Text="{Binding LastUpdatedUtc}" Foreground="#616161"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- 5. FEEDBACK STATUS FOOTER -->
+        <Border Grid.Row="4" Margin="0,10,0,0" Padding="12,8" CornerRadius="6" Background="#FFFFFF"
+                BorderBrush="#E0E0E0" BorderThickness="1">
+            <Grid ColumnDefinitions="*, Auto">
+                <TextBlock Grid.Column="0" Text="{Binding FeedbackMessage}" 
+                           FontWeight="Medium" Foreground="#333333" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding LastSuccessfulFetchTime, StringFormat='Last fetch: {0}'}" 
+                           Foreground="#888888" FontSize="11" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>
