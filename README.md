@@ -1,7 +1,7 @@
 # HubLink - Regional Logistics Data Exchange
 **Course**: ITSD81 - Desktop Application Development  
 **Unit**: V - External Services, Async Processing & Reporting  
-**Team Members**: [Your Name] & [Your Partner's Name]  
+**Team Members**: Abcede, Airesh Shine & Palasan, Shanice D.  
 
 HubLink is a modern cross-platform desktop application built with **C#**, **.NET 10**, and **Avalonia UI** adhering strictly to the **Model-View-ViewModel (MVVM)** pattern. It retrieves, filters, summarizes, and exports regional shipment records from a centralized logistics REST API.
 
